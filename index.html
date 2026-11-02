@@ -118,11 +118,6 @@
     100% { transform: translateY(-190px); }
   }
 
-  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: var(--border); background: var(--surface); max-width: 520px; }
-  .hero-stats > div { padding: var(--s3) var(--s4); }
-  .hero-stats > div + div { border-left: var(--border); }
-  .hero-stats .v { font-family: var(--f-mono); font-weight: 700; font-size: var(--t-h2); line-height: var(--lh-h2); letter-spacing: -.03em; }
-
   .nudge svg { animation: nudge 1.2s steps(2) infinite; }
   .nudge-down svg { animation: nudgeDown 1.2s steps(2) infinite; }
   @keyframes nudgeDown { 50% { transform: translateY(3px); } }
@@ -195,7 +190,6 @@
     .s1 { left: -2%; } .s2 { right: -2%; top: 26%; } .s3, .s4 { display: none; }
     .mini-card { left: 0; width: 72%; }
     .monogram span { font-size: 11cqw; }
-    .hero-stats .v { font-size: var(--t-h3); }
     .flipboard { height: 34px; } .flip-track span { height: 32px; line-height: 32px; font-size: var(--t-xs); }
     @keyframes flip {
       0%, 18% { transform: translateY(0); } 20%, 38% { transform: translateY(-32px); } 40%, 58% { transform: translateY(-64px); }
@@ -291,12 +285,6 @@
       <a class="btn btn-primary btn-lg nudge" href="#contact">Let's talk
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn btn-lg" data-resume="download" href="assets/Nakul_Chaturvedi_Resume.pdf" download="Nakul_Chaturvedi_Resume.pdf">Download resume <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg></a>
-    </div>
-
-    <div class="hero-stats drop" style="--d:7" id="stats">
-      <div><div class="v"><span data-count="30">30</span>%</div><div class="t-xs muted">activation lift</div></div>
-      <div><div class="v"><span data-count="10">10</span>k+</div><div class="t-xs muted">rows in churn model</div></div>
-      <div><div class="v"><span data-count="100">100</span>+</div><div class="t-xs muted">customers acquired</div></div>
     </div>
   </div>
 
@@ -654,16 +642,6 @@
   }, { passive: true });
 
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Odometer count-up in choppy frames (stop-motion feel), after the hero lands
-  if (!still) document.querySelectorAll("[data-count]").forEach(function (n) {
-    var end = +n.getAttribute("data-count"), frames = 12, f = 0;
-    n.textContent = "0";
-    setTimeout(function tick() {
-      f++; n.textContent = Math.round(end * (1 - Math.pow(1 - f / frames, 3)));
-      if (f < frames) setTimeout(tick, 70);
-    }, 1400);
-  });
 
   // Scroll progress bar
   var bar = document.querySelector(".progress");
