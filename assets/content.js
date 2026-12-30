@@ -52,10 +52,26 @@
   function q(sel) { return document.querySelector(sel); }
   function qa(sel) { return document.querySelectorAll(sel); }
 
-  // ---------- Settings ----------
-  load("Settings").then(function (rows) {
+  // The page copy was refreshed on 30 Dec 2026. Until the sheet carries the same refresh
+  // (Settings row: content_version = v2), its older text is skipped and the built-in copy is used.
+  // Links, photo, certificates and leadership always come from the sheet.
+  var VERSION = "v2";
+  var settings = load("Settings").then(function (rows) {
     var s = {};
     rows.forEach(function (r) { if (r[0]) s[r[0].trim()] = (r[1] || "").trim(); });
+    s.fresh = s.content_version === VERSION;
+    return s;
+  });
+  function loadFresh(tab) {
+    return settings.then(function (s) {
+      if (!s.fresh) throw new Error(tab + " skipped, content_version is not " + VERSION);
+      return load(tab);
+    });
+  }
+
+  // ---------- Settings ----------
+  settings.then(function (s) {
+    if (!s.fresh) ["intro", "right_now", "resume_link"].forEach(function (k) { delete s[k]; });
 
     qa("[data-s]").forEach(function (el) {
       var v = s[el.getAttribute("data-s")];
@@ -97,7 +113,7 @@
   }).catch(warn);
 
   // ---------- Stats ----------
-  load("Stats").then(function (rows) {
+  loadFresh("Stats").then(function (rows) {
     var box = q("#stats");
     if (!box || !rows.length) return;
     box.innerHTML = rows.slice(0, 3).map(function (r) {
@@ -106,7 +122,7 @@
   }).catch(warn);
 
   // ---------- Highlights (marquee) ----------
-  load("Highlights").then(function (rows) {
+  loadFresh("Highlights").then(function (rows) {
     var box = q("#highlights");
     if (!box || !rows.length) return;
     var spans = rows.map(function (r) { return "<span>" + esc(r[0]) + "</span>"; }).join("");
@@ -115,7 +131,7 @@
 
   // ---------- Experience ----------
   var COLORS = { green: "green", blue: "blue", amber: "amber", red: "red", dark: "dark" };
-  load("Experience").then(function (rows) {
+  loadFresh("Experience").then(function (rows) {
     var box = q("#xp-list");
     if (!box || !rows.length) return;
     box.innerHTML = rows.map(function (r, i) {
@@ -135,7 +151,7 @@
   }).catch(warn);
 
   // ---------- Projects ----------
-  load("Projects").then(function (rows) {
+  loadFresh("Projects").then(function (rows) {
     var box = q("#projects");
     if (!box || !rows.length) return;
     box.innerHTML = rows.map(function (r) {
